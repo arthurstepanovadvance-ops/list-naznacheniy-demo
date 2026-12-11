@@ -15,3 +15,6 @@ time,.time{color:#32447b}
 .steps ol{list-style-type:decimal-leading-zero;column-gap:40px}
 .steps li::marker{font:italic 20px Georgia,serif}
 @media(max-width:720px){header{height:60px}.visual{min-height:290px}.preview h2{font-size:20px}.hero{padding-block:30px}}
+.next-action{margin:30px 0;padding-top:16px;border-top:1px solid var(--line)}
+.next-action h3{margin:0 0 12px}.next-action a{display:inline-block;margin:8px;color:var(--teal)}
+.next-action p{font-size:15px;color:var(--muted)}

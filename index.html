@@ -114,6 +114,10 @@ input{max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:7px;borde
   <button>Скачать календарь (.ics)</button></form>
   <p>Откройте скачанный файл в календаре и проверьте настройки уведомлений. Время указано для вашего местного часового пояса.</p></details>
   <p id="notice" role="status"></p>
+<div class="next-action"><h3>Перейти к своему расписанию</h3>
+<button id="next-upload" type="button">Загрузить свой лист</button>
+<a href="https://t.me/ListNaznacheniyASBot">Настроить напоминания в Telegram</a>
+<p>В боте отправьте фото и подтвердите время. План с этой страницы остаётся в браузере.</p></div>
 </section>
 <button id="restart" hidden>Вернуться к началу</button>
 </main>
@@ -158,6 +162,7 @@ function releaseDocument() {
   byId('transcript').hidden = byId('page-picker').hidden = true;
 }
 byId('use-own').onclick = () => upload.click();
+byId('next-upload').onclick = () => upload.click();
 upload.onchange = async () => {
   const file = upload.files[0];
   if (!file) return;
