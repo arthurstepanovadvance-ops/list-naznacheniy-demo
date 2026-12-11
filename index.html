@@ -31,21 +31,61 @@ figcaption{margin-top:14px;font-size:.88em}
 .how p{margin:.4em 0}.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 #schedule{max-width:720px}#items li{border-radius:8px;margin:.65em 0}
 @media(max-width:720px){.hero,.how ol,.review-grid{grid-template-columns:1fr}.hero{gap:16px}.how ol{gap:4px}figure{padding:16px}figure img{max-height:160px;object-fit:contain;background:#faf9f4}}
+
+.hero {
+  min-height: min(660px, 76vh);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  margin: 0;
+  padding: clamp(32px, 6vw, 88px) 0;
+}
+.hero h1 { margin: 0; max-width: 13ch; }
+.hero p { font-size: clamp(18px, 1.7vw, 22px); margin: 1.2em 0; }
+.hero button { padding: .8em 1.6em; margin: 0; font-weight: 650; }
+.hero small { max-width: 42ch; margin-top: 1em; }
+.reminder-preview {
+  background: #d7e8df;
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 34px);
+}
+.reminder {
+  display: grid;
+  padding: clamp(18px, 2.4vw, 32px);
+  border-radius: 14px;
+  background: #005c55;
+  color: #fff;
+}
+.reminder p { margin: 0; font-size: 15px; }
+.reminder strong { font-size: clamp(42px, 6vw, 72px); font-variant-numeric: tabular-nums; }
+.later { display: flex; gap: .8em; padding: 14px 0 0; }
+.later span { font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; gap: 24px; }
+}
 </style><main><header>Лист назначений</header>
-<div id="home"><div class="hero"><div><h1>Что принимать утром,<br><em>а что вечером?</em></h1>
-<p>Когда врач выписал несколько лекарств, легко перепутать время. Соберите назначения в один план на день — для себя или для близкого, которому вы помогаете.</p>
-<button class="primary" id="demo">Собрать план на примере →</button> 
-<small>Учебный пример с вымышленными назначениями.</small></div>
-<figure><img src="example.jpg" alt="Учебный лист с тремя назначениями"><figcaption>С этого листа начнётся ваш пример</figcaption></figure></div>
-<section class="how"><h2>Как из листа врача получается план на день</h2><ol>
-<li><strong>Откройте лист</strong><p>В примере уже есть фото и распознанный текст.</p></li>
-<li><strong>Сверьте назначения</strong><p>Сравните время и название с оригиналом. Исправьте строку, если заметите расхождение.</p></li>
-<li><strong>Посмотрите свой день</strong><p>Приёмы появятся по порядку. Можно проверить, как выглядит напоминание.</p></li></ol></section></div><p role="status" id="status"></p>
-<section hidden id="review"><h2>Всё ли совпадает с листом?</h2><div class="review-grid"><img id="photo" alt="Исходный лист для сверки"><div><p><label for="lines">Сверьте весь текст с фото. Для расписания оставьте по одной строке на приём в формате «08:30 название». Переносите только указанное время.</label></p><textarea id="lines"></textarea></div></div><button class="primary" id="confirm">Сверено · составить расписание</button></section>
+<div id="home">
+  <div class="hero">
+    <div>
+      <h1>Не забывайте принимать лекарства вовремя</h1>
+      <p>После визита к врачу всё легко перепутать. «Лист назначений» превращает фото назначений в расписание, чтобы напоминать о каждом приёме в нужное время.</p>
+      <button class="primary" id="demo">Попробовать</button>
+      <small>Демо с учебным листом. Напоминание появится в открытой вкладке.</small>
+    </div>
+    <aside class="reminder-preview" aria-label="Пример расписания и напоминания">
+      <div class="reminder">
+        <p>Пример напоминания</p>
+        <strong>08:30</strong>
+        <span>Время принимать лекарство</span>
+      </div>
+      <div class="later"><span>14:15</span> Дневной приём</div>
+      <div class="later"><span>20:45</span> Вечерний приём</div>
+    </aside>
+  </div>
+</div><p role="status" id="status"></p>
+<section hidden id="review"><h2 tabindex="-1">Сверьте назначения с учебным листом</h2><div class="review-grid"><img id="photo" alt="Исходный лист для сверки"><div><p><label for="lines">Сверьте весь текст с фото. Для расписания оставьте по одной строке на приём в формате «08:30 название». Переносите только указанное время.</label></p><textarea id="lines"></textarea></div></div><button class="primary" id="confirm">Сверено · составить расписание</button></section>
 <section hidden id="schedule"><h2>Ваш план на день готов</h2><p>Вот сверенные назначения по времени. План доступен, пока открыта эта страница.</p><ul id="items"></ul><button id="alarm">Проверить напоминание через 5 секунд</button><p role="status" id="notice"></p><small>Пробный сигнал появится здесь через пять секунд.</small></section><button id="restart" hidden>Вернуться к началу</button></main>
 <script>
 const el=id=>document.getElementById(id);
-let version=0, photoUrl, timer;
+let timer;
 function clearSchedule(){clearTimeout(timer);el('schedule').hidden=true;el('notice').textContent=''}
 el('demo').onclick=()=>{
  clearSchedule();
@@ -54,7 +94,7 @@ el('demo').onclick=()=>{
  el('lines').value=['08:30 Средство Альфа','14:15 Средство Бета','20:45 Средство Гамма'].join('\n');
  el('restart').hidden=false;el('home').hidden=true;el('review').hidden=false;
  el('status').textContent='Учебный бланк и заранее распознанные строки готовы к сверке.';
- el('review').scrollIntoView();
+ el('review').querySelector('h2').focus();
 };
 el('lines').oninput=()=>{clearSchedule();el('lines').setCustomValidity('')};
 el('confirm').onclick=()=>{
