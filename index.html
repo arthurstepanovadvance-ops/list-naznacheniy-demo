@@ -1,0 +1,47 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лист назначений</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#20382e;font:18px/1.5 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:5vh 5vw}header{border-bottom:1px solid #bec9bb;padding-bottom:1em;font-weight:650}h1{font:normal clamp(40px,7vw,72px)/1.07 Georgia,serif;margin:.65em 0 .25em}p{max-width:62ch}button,.pick{display:inline-block;font:inherit;border:1px solid #34614b;border-radius:8px;padding:.65em 1em;color:#214735;background:white;cursor:pointer;margin:.25em .25em .25em 0}button.primary{background:#27563e;color:white}button:disabled{opacity:.5}img{width:100%;border:1px solid #c7cdbc;border-radius:8px}textarea{width:100%;min-height:10em;padding:.7em;font:inherit}li{margin:.5em 0}button:focus-visible,label:focus-within{outline:3px solid #cb8525}.pick input{width:1px;opacity:0}section{margin:2em 0}#status{font-weight:600}
+header{display:flex;align-items:center;gap:.6em;letter-spacing:.01em}header::before{content:"";width:.7em;height:.7em;border-radius:50%;background:#558267}.intro{display:grid;grid-template-columns:1.55fr 1fr;gap:2rem;align-items:center;margin:3rem 0 2rem}.intro h1{font-size:clamp(38px,5vw,62px);margin:0}.sample{background:#e8ede2;border-radius:16px;padding:1.4rem}.sample h2{font-size:1.05rem;margin:0 0 1em}.sample ul{list-style:none;padding:0;margin:0}.sample li{padding:.45em 0;border-top:1px solid #bbc8b6}.sample time{font-weight:650;margin-right:.65em}.start{border-top:1px solid #bec9bb;padding-top:1em}.start h2{margin:.4em 0}.start p{margin:.5em 0 1em}@media(max-width:700px){.intro{grid-template-columns:1fr;margin:1.5em 0;gap:.6em}.sample{padding:1em}.sample ul{display:grid;gap:0}.intro h1{max-width:18ch}}
+
+body{background:#edf5f7;color:#173546;font-family:system-ui,sans-serif}
+header{color:#175764;border-color:#acc8ce}
+header::before{background:#00867d}
+.intro h1{font-family:system-ui,sans-serif;font-weight:650;letter-spacing:-.045em}
+.sample{background:#fff;border:1px solid #c6dce0;border-top:5px solid #00867d;box-shadow:0 12px 32px #19475b0c}
+.sample li{display:flex;align-items:center;border-color:#d6e5e8;padding:.6em 0}
+.sample time{font-variant-numeric:tabular-nums;background:#e2f3f1;color:#075b56;border-radius:.45em;padding:.2em .5em}
+button.primary{background:#006b68;border-color:#006b68}
+button,.pick{min-height:48px}
+#items{list-style:none;padding:0}#items li{background:white;border-left:4px solid #00867d;padding:.8em 1em;font-variant-numeric:tabular-nums}
+</style><main><header>Лист назначений</header>
+<div class="intro"><div><h1>Расписание приёма лекарств по фото</h1>
+<p>После визита к врачу бывает трудно держать в голове, что и когда принимать. Если вы разбираете свои назначения или помогаете близкому, удобно видеть весь день на одном экране. Попробуйте сверить строки с фотографией листа и собрать расписание по указанному врачом времени.</p></div>
+<aside class="sample"><h2>Пример расписания</h2><ul><li><time>08:30</time> Средство Альфа</li><li><time>14:15</time> Средство Бета</li><li><time>20:45</time> Средство Гамма</li></ul></aside></div>
+<div class="start"><h2>Попробуйте на учебном листе</h2>
+<p>Этот лист с тремя вымышленными назначениями уже распознан для демонстрации. Откройте его, проверьте распознанный текст и подтвердите расписание. Затем можно вызвать тестовое напоминание в открытой вкладке.</p>
+<button class="primary" id="demo">Открыть учебный лист</button></div><p role="status" id="status"></p>
+<section hidden id="review"><h2>Сверка с листом</h2><img id="photo" alt="Исходный лист для сверки"><p><label for="lines">Сверьте весь текст с фото. Для расписания оставьте по одной строке на приём в формате «08:30 название». Переносите только указанное время.</label></p><textarea id="lines"></textarea><button class="primary" id="confirm">Сверено · составить расписание</button></section>
+<section hidden id="schedule"><h2>Расписание</h2><ul id="items"></ul><button id="alarm">Проверить напоминание через 5 секунд</button><p role="status" id="notice"></p></section></main>
+<script>
+const el=id=>document.getElementById(id);
+let version=0, photoUrl, timer;
+function clearSchedule(){clearTimeout(timer);el('schedule').hidden=true;el('notice').textContent=''}
+el('demo').onclick=()=>{
+ clearSchedule();
+ el('photo').src='example.jpg';
+ el('lines').setCustomValidity('');
+ el('lines').value=['08:30 Средство Альфа','14:15 Средство Бета','20:45 Средство Гамма'].join('\n');
+ el('review').hidden=false;
+ el('status').textContent='Учебный бланк и заранее распознанные строки готовы к сверке.';
+ el('review').scrollIntoView();
+};
+el('lines').oninput=()=>{clearSchedule();el('lines').setCustomValidity('')};
+el('confirm').onclick=()=>{
+ const rows=el('lines').value.trim().split(/\n/).map(x=>x.trim()).filter(Boolean);
+ if(!rows.length||rows.some(x=>!/^([01]\d|2[0-3]):[0-5]\d\s+\S/.test(x))){
+ el('lines').setCustomValidity('Каждая строка должна содержать время ЧЧ:ММ и назначение. Удалите заголовки.');el('lines').reportValidity();return}
+ clearSchedule();el('items').replaceChildren(...rows.sort().map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+ el('schedule').hidden=false;el('schedule').scrollIntoView()
+};
+el('alarm').onclick=()=>{clearTimeout(timer);el('notice').textContent='Оставьте вкладку открытой.';timer=setTimeout(()=>{el('notice').textContent='Тестовое напоминание · '+el('items').firstChild.textContent},5000)};
+</script></html>
