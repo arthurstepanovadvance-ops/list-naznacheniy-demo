@@ -166,6 +166,8 @@ byId('next-upload').onclick = () => upload.click();
 upload.onchange = async () => {
   const file = upload.files[0];
   if (!file) return;
+  clearTimeout(timer);
+  setStage('home');
   releaseDocument();
   const status = text => { byId('upload-status').textContent=text; };
   byId('use-own').disabled = byId('demo').disabled = true;
