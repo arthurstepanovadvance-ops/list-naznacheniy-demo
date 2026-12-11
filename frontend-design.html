@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лист назначений — расписание и напоминания</title>
+<style>
+:root{color-scheme:light;--ink:#172e31;--muted:#405657;--teal:#07564d;--line:#c8d6cf;--paper:#fbfbf2}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main,header{width:min(1240px,100% - 48px);margin:auto}
+header{height:74px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:19px;font-weight:700}
+.mark{width:30px;height:30px;border-radius:10px;background:var(--teal);display:grid;place-items:center;color:white}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(38px,5.6vw,78px);line-height:1.04;letter-spacing:-.052em;max-width:13ch}
+h2{font-size:clamp(30px,4vw,47px);line-height:1.08;letter-spacing:-.035em}
+button{min-height:48px;padding:.65rem 1.15rem;border-radius:9px;border:1px solid var(--teal);color:var(--teal);background:transparent;font:inherit;font-weight:650;cursor:pointer}
+button.primary{color:white;background:var(--teal)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #916510;outline-offset:3px}
+.hero{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:clamp(30px,5vw,80px);padding:56px 0}
+.lead{max-width:45ch;color:var(--muted);font-size:clamp(18px,2vw,22px);margin:22px 0 25px}
+.note{display:block;color:var(--muted);margin:10px 0 0;font-size:14px}
+.visual{isolation:isolate;position:relative;display:grid;align-items:center;min-height:390px;padding:24px;border-radius:26px;background:#dce8df;overflow:hidden}
+.visual img{display:block;width:60%;transform:rotate(-8deg) translateY(-38%);border:1px solid #c8caba;border-radius:8px;box-shadow:0 12px 24px #172e311a}
+.preview{position:absolute;right:5%;top:24%;width:63%;background:white;border-radius:16px;padding:19px;box-shadow:0 16px 36px #172e312d}
+.preview h2{font-size:19px;margin-bottom:12px;letter-spacing:0}
+.preview ul,#items{padding:0;margin:0;list-style:none}
+.preview li,.result-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e0e9e3;padding:10px 0}
+time,.time{font-variant-numeric:tabular-nums;font-weight:750;color:#164840}
+.preview .alert{margin-top:8px;background:#e4f2e9;border-radius:8px;padding:9px;font-size:14px;color:#164840}
+.steps{padding:24px 0 50px;border-top:1px solid var(--line)}
+.steps h2{font-size:clamp(26px,3vw,38px)}
+.steps ol{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-left:22px;margin:20px 0 0}
+.steps li{padding-left:6px}.steps li::marker{font-weight:750;color:var(--teal)}
+.steps p,.stage>p{color:var(--muted);max-width:60ch;margin-top:8px}
+.stage{padding:35px 0 45px}
+.review-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:25px;margin:24px 0}
+.review-grid figure img{display:block;width:100%;border:1px solid var(--line);border-radius:10px}
+.review-grid figcaption{margin-top:8px;color:var(--muted)}
+.fields{display:grid;gap:10px}
+.field-row{display:grid;grid-template-columns:minmax(5.5em,1fr) minmax(0,2fr);gap:12px;background:white;padding:13px;border:1px solid var(--line);border-radius:10px}
+label span{display:block;font-size:14px;margin-bottom:4px;color:var(--muted)}
+input{max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:7px;border:1px solid #879d94;border-radius:6px}
+.field-row input{width:100%}.check{display:flex;align-items:center;gap:9px;margin:0 0 14px}
+#schedule{max-width:680px}#items{margin:24px 0}
+#notice:not(:empty){padding:12px;margin:16px 0;background:#dcebe1;border-radius:9px}
+#restart{margin-bottom:26px}
+@media(max-width:720px){
+ main,header{width:calc(100% - 32px)}header{height:60px}
+ .hero,.review-grid,.steps ol{grid-template-columns:1fr}.hero{padding:35px 0 24px;gap:25px}
+ .visual{min-height:290px;padding:15px}.preview{top:18%;padding:12px;width:66%}
+ .preview h2{font-size:17px}.preview li{font-size:14px;padding:6px 0}.preview .alert{font-size:12px}
+ .steps ol{gap:12px}
+}
+</style>
+</head>
+<body>
+<header><span class="mark" aria-hidden="true">✓</span>Лист назначений</header>
+<main>
+<div id="home">
+  <section class="hero">
+    <div>
+      <h1>Лекарства по расписанию врача</h1>
+      <p class="lead">После приёма у врача у вас на руках лист с назначениями. Сфотографируйте его, чтобы собрать план на день и настроить напоминания на указанное время.</p>
+      <button class="primary" id="demo">Попробовать на примере</button>
+      <small class="note">Откроется вымышленный лист. В демо можно проверить пробный сигнал.</small>
+    </div>
+    <figure class="visual" aria-label="Пример превращения листа назначений в расписание с напоминанием">
+      <img src="example.jpg" alt="Фото учебного листа">
+      <div class="preview">
+        <h2>План на день</h2>
+        <ul><li><time>08:30</time> Средство Альфа</li><li><time>14:15</time> Средство Бета</li><li><time>20:45</time> Средство Гамма</li></ul>
+        <p class="alert"><strong>Напоминание в 08:30</strong><br>Время приёма средства Альфа</p>
+      </div>
+    </figure>
+  </section>
+  <section class="steps">
+    <h2>От фото до напоминания</h2>
+    <ol>
+      <li><strong>Откройте лист</strong><p>Для первого раза подойдёт готовый пример.</p></li>
+      <li><strong>Сверьте с оригиналом</strong><p>Проверьте время и названия. Строки можно исправить.</p></li>
+      <li><strong>Посмотрите расписание</strong><p>Все приёмы будут по порядку. Попробуйте сигнал прямо на странице.</p></li>
+    </ol>
+  </section>
+</div>
+
+<section class="stage" id="review" hidden>
+  <h2 tabindex="-1">Сверьте расписание с фото</h2>
+  <p>Проверьте время и название в каждой строке. Затем подтвердите план.</p>
+  <div class="review-grid">
+    <figure><img id="photo" src="example.jpg" alt="Учебный лист с тремя вымышленными назначениями"><figcaption>Учебный лист назначений</figcaption></figure>
+    <form id="review-form">
+      <div class="fields" id="fields"></div>
+      <label class="check"><input type="checkbox" id="checked"> Я сверил(а) строки с листом</label>
+      <button class="primary" id="confirm" disabled>Собрать расписание</button>
+    </form>
+  </div>
+</section>
+<section class="stage" id="schedule" hidden>
+  <h2 tabindex="-1">Расписание готово</h2>
+  <p>Проверьте, как будет выглядеть напоминание. Пробный сигнал появится через пять секунд на этой странице.</p>
+  <ul id="items"></ul>
+  <button class="primary" id="alarm">Проверить напоминание</button>
+  <p id="notice" role="status"></p>
+</section>
+<button id="restart" hidden>Вернуться к началу</button>
+</main>
+<template id="row"><div class="field-row">
+<label><span>Время</span><input type="time" required></label>
+<label><span>Название</span><input type="text" required maxlength="100" pattern=".*\S.*"></label>
+</div></template>
+<script>
+const byId = id => document.getElementById(id);
+const example = [['08:30','Средство Альфа'], ['14:15','Средство Бета'], ['20:45','Средство Гамма']];
+const form = byId('review-form');
+const fields = byId('fields');
+const confirmation = byId('checked');
+let timer;
+let firstItem;
+
+function setStage(stage) {
+  for (const id of ['home','review','schedule']) byId(id).hidden = id !== stage;
+  byId('restart').hidden = stage === 'home';
+  byId(stage).querySelector('h2, button').focus();
+  window.scrollTo(0, 0);
+}
+
+byId('demo').onclick = () => {
+  fields.replaceChildren(...example.map(([time, name]) => {
+    const row = byId('row').content.cloneNode(true);
+    const [timeInput, nameInput] = row.querySelectorAll('input');
+    timeInput.value = time;
+    nameInput.value = name;
+    return row;
+  }));
+  confirmation.checked = false;
+  byId('confirm').disabled = true;
+  setStage('review');
+};
+fields.oninput = () => {
+  confirmation.checked = false;
+  byId('confirm').disabled = true;
+};
+confirmation.onchange = () => { byId('confirm').disabled = !confirmation.checked; };
+form.onsubmit = event => {
+  event.preventDefault();
+  if (!confirmation.checked) return;
+  const rows = [...fields.children].map(row => [...row.querySelectorAll('input')].map(input => input.value.trim()));
+  rows.sort(([first], [second]) => first.localeCompare(second));
+  firstItem = rows[0].join(' · ');
+  byId('items').replaceChildren(...rows.map(([time, name]) => {
+    const item = document.createElement('li');
+    item.className = 'result-row';
+    const clock = document.createElement('time');
+    clock.dateTime = clock.textContent = time;
+    item.append(clock, name);
+    return item;
+  }));
+  setStage('schedule');
+};
+byId('alarm').onclick = () => {
+  clearTimeout(timer);
+  byId('notice').textContent = 'Пробный сигнал через пять секунд…';
+  timer = setTimeout(() => { byId('notice').textContent = 'Тестовое напоминание · ' + firstItem; }, 5000);
+};
+byId('restart').onclick = () => {
+  clearTimeout(timer);
+  byId('notice').textContent = '';
+  setStage('home');
+};
+</script>
+</body>
+</html>
