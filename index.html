@@ -13,15 +13,36 @@ header::before{background:#00867d}
 button.primary{background:#006b68;border-color:#006b68}
 button,.pick{min-height:48px}
 #items{list-style:none;padding:0}#items li{background:white;border-left:4px solid #00867d;padding:.8em 1em;font-variant-numeric:tabular-nums}
+
+main{max-width:1180px;padding:24px clamp(18px,4vw,60px)}
+body{background:#f8f6ef;color:#1b3c39}
+header{padding-bottom:18px}
+.hero{margin:2rem 0;display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(20px,4vw,60px);align-items:center}
+.hero h1{font:650 clamp(38px,5vw,69px)/1.05 system-ui;letter-spacing:-.05em;margin:.35em 0}
+.hero em{font:italic 1.06em Georgia,serif;color:#206961}
+.hero p{max-width:49ch}.hero small{display:block;color:#435853;margin:.6em 0}
+figure{margin:0;padding:24px;background:#d7e8df;border-radius:20px}
+figure img{transform:rotate(-2deg);box-shadow:0 6px 16px #16392b22}
+figcaption{margin-top:14px;font-size:.88em}
+.how h2,#schedule h2,#review h2{font:normal clamp(30px,3.8vw,48px)/1.12 Georgia,serif}
+.how ol{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5em;padding:0;list-style:none;counter-reset:step}
+.how li{counter-increment:step;border-top:2px solid #8daea2;padding-top:12px}
+.how li::before{content:counter(step);display:block;color:#23655d;font:italic 24px Georgia,serif;margin-bottom:8px}
+.how p{margin:.4em 0}.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+#schedule{max-width:720px}#items li{border-radius:8px;margin:.65em 0}
+@media(max-width:720px){.hero,.how ol,.review-grid{grid-template-columns:1fr}.hero{gap:16px}.how ol{gap:4px}figure{padding:16px}figure img{max-height:160px;object-fit:contain;background:#faf9f4}}
 </style><main><header>Лист назначений</header>
-<div class="intro"><div><h1>Расписание приёма лекарств по фото</h1>
-<p>После визита к врачу бывает трудно держать в голове, что и когда принимать. Если вы разбираете свои назначения или помогаете близкому, удобно видеть весь день на одном экране. Попробуйте сверить строки с фотографией листа и собрать расписание по указанному врачом времени.</p></div>
-<aside class="sample"><h2>Пример расписания</h2><ul><li><time>08:30</time> Средство Альфа</li><li><time>14:15</time> Средство Бета</li><li><time>20:45</time> Средство Гамма</li></ul></aside></div>
-<div class="start"><h2>Попробуйте на учебном листе</h2>
-<p>Этот лист с тремя вымышленными назначениями уже распознан для демонстрации. Откройте его, проверьте распознанный текст и подтвердите расписание. Затем можно вызвать тестовое напоминание в открытой вкладке.</p>
-<button class="primary" id="demo">Открыть учебный лист</button></div><p role="status" id="status"></p>
-<section hidden id="review"><h2>Сверка с листом</h2><img id="photo" alt="Исходный лист для сверки"><p><label for="lines">Сверьте весь текст с фото. Для расписания оставьте по одной строке на приём в формате «08:30 название». Переносите только указанное время.</label></p><textarea id="lines"></textarea><button class="primary" id="confirm">Сверено · составить расписание</button></section>
-<section hidden id="schedule"><h2>Расписание</h2><ul id="items"></ul><button id="alarm">Проверить напоминание через 5 секунд</button><p role="status" id="notice"></p></section></main>
+<div id="home"><div class="hero"><div><h1>Что принимать утром,<br><em>а что вечером?</em></h1>
+<p>Когда врач выписал несколько лекарств, легко перепутать время. Соберите назначения в один план на день — для себя или для близкого, которому вы помогаете.</p>
+<button class="primary" id="demo">Собрать план на примере →</button> 
+<small>Учебный пример с вымышленными назначениями.</small></div>
+<figure><img src="example.jpg" alt="Учебный лист с тремя назначениями"><figcaption>С этого листа начнётся ваш пример</figcaption></figure></div>
+<section class="how"><h2>Как из листа врача получается план на день</h2><ol>
+<li><strong>Откройте лист</strong><p>В примере уже есть фото и распознанный текст.</p></li>
+<li><strong>Сверьте назначения</strong><p>Сравните время и название с оригиналом. Исправьте строку, если заметите расхождение.</p></li>
+<li><strong>Посмотрите свой день</strong><p>Приёмы появятся по порядку. Можно проверить, как выглядит напоминание.</p></li></ol></section></div><p role="status" id="status"></p>
+<section hidden id="review"><h2>Всё ли совпадает с листом?</h2><div class="review-grid"><img id="photo" alt="Исходный лист для сверки"><div><p><label for="lines">Сверьте весь текст с фото. Для расписания оставьте по одной строке на приём в формате «08:30 название». Переносите только указанное время.</label></p><textarea id="lines"></textarea></div></div><button class="primary" id="confirm">Сверено · составить расписание</button></section>
+<section hidden id="schedule"><h2>Ваш план на день готов</h2><p>Вот сверенные назначения по времени. План доступен, пока открыта эта страница.</p><ul id="items"></ul><button id="alarm">Проверить напоминание через 5 секунд</button><p role="status" id="notice"></p><small>Пробный сигнал появится здесь через пять секунд.</small></section><button id="restart" hidden>Вернуться к началу</button></main>
 <script>
 const el=id=>document.getElementById(id);
 let version=0, photoUrl, timer;
@@ -31,7 +52,7 @@ el('demo').onclick=()=>{
  el('photo').src='example.jpg';
  el('lines').setCustomValidity('');
  el('lines').value=['08:30 Средство Альфа','14:15 Средство Бета','20:45 Средство Гамма'].join('\n');
- el('review').hidden=false;
+ el('restart').hidden=false;el('home').hidden=true;el('review').hidden=false;
  el('status').textContent='Учебный бланк и заранее распознанные строки готовы к сверке.';
  el('review').scrollIntoView();
 };
@@ -41,7 +62,8 @@ el('confirm').onclick=()=>{
  if(!rows.length||rows.some(x=>!/^([01]\d|2[0-3]):[0-5]\d\s+\S/.test(x))){
  el('lines').setCustomValidity('Каждая строка должна содержать время ЧЧ:ММ и назначение. Удалите заголовки.');el('lines').reportValidity();return}
  clearSchedule();el('items').replaceChildren(...rows.sort().map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
- el('schedule').hidden=false;el('schedule').scrollIntoView()
+ el('review').hidden=true;el('status').textContent='';el('schedule').hidden=false;el('schedule').scrollIntoView()
 };
 el('alarm').onclick=()=>{clearTimeout(timer);el('notice').textContent='Оставьте вкладку открытой.';timer=setTimeout(()=>{el('notice').textContent='Тестовое напоминание · '+el('items').firstChild.textContent},5000)};
+el('restart').onclick=()=>location.reload();
 </script></html>
