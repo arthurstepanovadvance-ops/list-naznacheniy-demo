@@ -64,8 +64,11 @@ input{max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:7px;borde
     <div>
       <h1>Лекарства по расписанию врача</h1>
       <p class="lead">После приёма у врача у вас на руках лист с назначениями. Сфотографируйте его, чтобы собрать план на день и настроить напоминания на указанное время.</p>
-      <button class="primary" id="demo">Попробовать на примере</button>
-      <small class="note">Откроется вымышленный лист. В демо можно проверить пробный сигнал.</small>
+      <button class="primary" id="use-own">Загрузить свой лист</button>
+      <input id="upload" type="file" accept="image/jpeg,image/png,application/pdf" hidden>
+      <button id="demo">Попробовать на примере</button>
+      <small class="note">JPEG, PNG или PDF до 20 МБ. Распознавание выполняется в вашем браузере.</small>
+      <p role="status" id="upload-status"></p>
     </div>
     <figure class="visual" aria-label="Пример превращения листа назначений в расписание с напоминанием">
       <img src="example.jpg" alt="Фото учебного листа">
@@ -90,10 +93,10 @@ input{max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:7px;borde
   <h2 tabindex="-1">Сверьте расписание с фото</h2>
   <p>Проверьте время и название в каждой строке. Затем подтвердите план.</p>
   <div class="review-grid">
-    <figure><img id="photo" src="example.jpg" alt="Учебный лист с тремя вымышленными назначениями"><figcaption>Учебный лист назначений</figcaption></figure>
+    <figure><img id="photo" src="example.jpg" alt="Учебный лист с тремя вымышленными назначениями"><figcaption id="caption">Учебный лист назначений</figcaption><label id="page-picker" hidden>Страница оригинала <select id="pages"></select></label><details id="transcript" hidden><summary>Весь распознанный текст</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="raw"></pre></details></figure>
     <form id="review-form">
       <div class="fields" id="fields"></div>
-      <label class="check"><input type="checkbox" id="checked"> Я сверил(а) строки с листом</label>
+      <button type="button" id="add-row">Добавить приём</button><label class="check"><input type="checkbox" id="checked"> Я сверил(а) строки с листом</label>
       <button class="primary" id="confirm" disabled>Собрать расписание</button>
     </form>
   </div>
@@ -103,6 +106,12 @@ input{max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:7px;borde
   <p>Проверьте, как будет выглядеть напоминание. Пробный сигнал появится через пять секунд на этой странице.</p>
   <ul id="items"></ul>
   <button class="primary" id="alarm">Проверить напоминание</button>
+  <details id="calendar"><summary>Добавить напоминания в календарь</summary>
+  <form id="calendar-form"><p>Выберите период, в котором эти приёмы повторяются каждый день. Для одного дня укажите одинаковые даты.</p>
+  <label>С <input type="date" id="start-date" required></label>
+  <label>по <input type="date" id="end-date" required></label>
+  <button>Скачать календарь (.ics)</button></form>
+  <p>Откройте скачанный файл в календаре и проверьте настройки уведомлений. Время указано для вашего местного часового пояса.</p></details>
   <p id="notice" role="status"></p>
 </section>
 <button id="restart" hidden>Вернуться к началу</button>
@@ -110,7 +119,7 @@ input{max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:7px;borde
 <template id="row"><div class="field-row">
 <label><span>Время</span><input type="time" required></label>
 <label><span>Название</span><input type="text" required maxlength="100" pattern=".*\S.*"></label>
-</div></template>
+<button type="button" class="remove-row">Убрать приём</button></div></template>
 <script>
 const byId = id => document.getElementById(id);
 const example = [['08:30','Средство Альфа'], ['14:15','Средство Бета'], ['20:45','Средство Гамма']];
@@ -119,6 +128,62 @@ const fields = byId('fields');
 const confirmation = byId('checked');
 let timer;
 let firstItem;
+let confirmedRows = [];
+let previews = [];
+const upload = byId('upload');
+function resetCheck() {
+  confirmation.checked = false;
+  byId('confirm').disabled = true;
+}
+function makeRow([time, name]) {
+  const row = byId('row').content.firstElementChild.cloneNode(true);
+  const [timeInput, nameInput] = row.querySelectorAll('input');
+  timeInput.value = time;
+  nameInput.value = name;
+  row.querySelector('button').onclick = () => { row.remove(); resetCheck(); };
+  return row;
+}
+function showReview(rows) {
+  fields.replaceChildren(...rows.map(makeRow));
+  resetCheck();
+  setStage('review');
+}
+function releaseDocument() {
+  previews.forEach(url=>URL.revokeObjectURL(url));
+  previews = [];
+  byId('raw').textContent = '';
+  byId('photo').src = 'example.jpg';
+  byId('pages').replaceChildren();
+  byId('transcript').hidden = byId('page-picker').hidden = true;
+}
+byId('use-own').onclick = () => upload.click();
+upload.onchange = async () => {
+  const file = upload.files[0];
+  if (!file) return;
+  releaseDocument();
+  const status = text => { byId('upload-status').textContent=text; };
+  byId('use-own').disabled = byId('demo').disabled = true;
+  try {
+    const {readDocument, timedRows} = await import('./reader.js');
+    const result = await readDocument(file,status);
+    previews = result.previews;
+    byId('photo').src=previews[0];
+    byId('photo').alt='Загруженное назначение для сверки';
+    byId('caption').textContent='Ваш оригинал. Проверьте все страницы и добавьте пропущенные приёмы.';
+    byId('pages').replaceChildren(...previews.map((url,i)=>new Option(String(i+1),String(i))));
+    byId('page-picker').hidden = previews.length < 2;
+    byId('raw').textContent=result.text;
+    byId('transcript').hidden=false;
+    const rows=timedRows(result.text);
+    if (!rows.length) byId('caption').textContent+=' Время не удалось разобрать. Перенесите его из назначения вручную.';
+    showReview(rows.length ? rows : [['','']]);
+    status('');
+  } catch(error) {
+    status('Не удалось открыть документ. Выберите чёткое фото JPEG, PNG или PDF до 10 страниц без пароля и до 20 МБ.');
+  } finally { byId('use-own').disabled=byId('demo').disabled=false; upload.value=''; }
+};
+byId('pages').onchange = e => { byId('photo').src=previews[Number(e.target.value)]; };
+byId('add-row').onclick = () => { fields.append(makeRow(['',''])); resetCheck(); fields.lastElementChild.querySelector('input').focus(); };
 
 function setStage(stage) {
   for (const id of ['home','review','schedule']) byId(id).hidden = id !== stage;
@@ -128,27 +193,19 @@ function setStage(stage) {
 }
 
 byId('demo').onclick = () => {
-  fields.replaceChildren(...example.map(([time, name]) => {
-    const row = byId('row').content.cloneNode(true);
-    const [timeInput, nameInput] = row.querySelectorAll('input');
-    timeInput.value = time;
-    nameInput.value = name;
-    return row;
-  }));
-  confirmation.checked = false;
-  byId('confirm').disabled = true;
-  setStage('review');
+  releaseDocument();
+  byId('caption').textContent='Учебный лист назначений';
+  byId('photo').alt='Учебный лист с вымышленными назначениями';
+  showReview(example);
 };
-fields.oninput = () => {
-  confirmation.checked = false;
-  byId('confirm').disabled = true;
-};
-confirmation.onchange = () => { byId('confirm').disabled = !confirmation.checked; };
+fields.oninput = resetCheck;
+confirmation.onchange = () => { byId('confirm').disabled = !confirmation.checked || !fields.children.length; };
 form.onsubmit = event => {
   event.preventDefault();
   if (!confirmation.checked) return;
   const rows = [...fields.children].map(row => [...row.querySelectorAll('input')].map(input => input.value.trim()));
   rows.sort(([first], [second]) => first.localeCompare(second));
+  confirmedRows = rows;
   firstItem = rows[0].join(' · ');
   byId('items').replaceChildren(...rows.map(([time, name]) => {
     const item = document.createElement('li');
@@ -165,9 +222,29 @@ byId('alarm').onclick = () => {
   byId('notice').textContent = 'Пробный сигнал через пять секунд…';
   timer = setTimeout(() => { byId('notice').textContent = 'Тестовое напоминание · ' + firstItem; }, 5000);
 };
+byId('calendar-form').onsubmit = async event => {
+  event.preventDefault();
+  const start = byId('start-date').value;
+  const end = byId('end-date').value;
+  const {calendarFile} = await import('./reader.js');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(calendarFile(confirmedRows,start,end));
+  link.download = 'расписание.ics';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+byId('start-date').oninput = () => {
+  byId('end-date').min=byId('start-date').value;
+  if (!byId('end-date').value || byId('end-date').value<byId('start-date').value) byId('end-date').value=byId('start-date').value;
+};
 byId('restart').onclick = () => {
   clearTimeout(timer);
   byId('notice').textContent = '';
+  releaseDocument();
+  fields.replaceChildren();
+  confirmedRows=[]; firstItem='';
+  byId('items').replaceChildren();
+  byId('calendar-form').reset(); byId('calendar').open=false;
   setStage('home');
 };
 </script>
