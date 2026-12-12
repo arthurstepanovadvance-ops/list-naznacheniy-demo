@@ -3,260 +3,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лист назначений — расписание и напоминания</title>
-<style>
-:root{color-scheme:light;--ink:#172e31;--muted:#405657;--teal:#07564d;--line:#c8d6cf;--paper:#fbfbf2}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main,header{width:min(1240px,100% - 48px);margin:auto}
-header{height:74px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:19px;font-weight:700}
-.mark{width:30px;height:30px;border-radius:10px;background:var(--teal);display:grid;place-items:center;color:white}
-h1,h2,p,figure{margin:0}
-h1{font-size:clamp(38px,5.6vw,78px);line-height:1.04;letter-spacing:-.052em;max-width:13ch}
-h2{font-size:clamp(30px,4vw,47px);line-height:1.08;letter-spacing:-.035em}
-button{min-height:48px;padding:.65rem 1.15rem;border-radius:9px;border:1px solid var(--teal);color:var(--teal);background:transparent;font:inherit;font-weight:650;cursor:pointer}
-button.primary{color:white;background:var(--teal)}
-button:disabled{opacity:.55;cursor:default}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #916510;outline-offset:3px}
-.hero{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:clamp(30px,5vw,80px);padding:56px 0}
-.lead{max-width:45ch;color:var(--muted);font-size:clamp(18px,2vw,22px);margin:22px 0 25px}
-.note{display:block;color:var(--muted);margin:10px 0 0;font-size:14px}
-.visual{isolation:isolate;position:relative;display:grid;align-items:center;min-height:390px;padding:24px;border-radius:26px;background:#dce8df;overflow:hidden}
-.visual img{display:block;width:60%;transform:rotate(-8deg) translateY(-38%);border:1px solid #c8caba;border-radius:8px;box-shadow:0 12px 24px #172e311a}
-.preview{position:absolute;right:5%;top:24%;width:63%;background:white;border-radius:16px;padding:19px;box-shadow:0 16px 36px #172e312d}
-.preview h2{font-size:19px;margin-bottom:12px;letter-spacing:0}
-.preview ul,#items{padding:0;margin:0;list-style:none}
-.preview li,.result-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e0e9e3;padding:10px 0}
-time,.time{font-variant-numeric:tabular-nums;font-weight:750;color:#164840}
-.preview .alert{margin-top:8px;background:#e4f2e9;border-radius:8px;padding:9px;font-size:14px;color:#164840}
-.steps{padding:24px 0 50px;border-top:1px solid var(--line)}
-.steps h2{font-size:clamp(26px,3vw,38px)}
-.steps ol{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-left:22px;margin:20px 0 0}
-.steps li{padding-left:6px}.steps li::marker{font-weight:750;color:var(--teal)}
-.steps p,.stage>p{color:var(--muted);max-width:60ch;margin-top:8px}
-.stage{padding:35px 0 45px}
-.review-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:25px;margin:24px 0}
-.review-grid figure img{display:block;width:100%;border:1px solid var(--line);border-radius:10px}
-.review-grid figcaption{margin-top:8px;color:var(--muted)}
-.fields{display:grid;gap:10px}
-.field-row{display:grid;grid-template-columns:minmax(5.5em,1fr) minmax(0,2fr);gap:12px;background:white;padding:13px;border:1px solid var(--line);border-radius:10px}
-label span{display:block;font-size:14px;margin-bottom:4px;color:var(--muted)}
-input{max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:7px;border:1px solid #879d94;border-radius:6px}
-.field-row input{width:100%}.check{display:flex;align-items:center;gap:9px;margin:0 0 14px}
-#schedule{max-width:680px}#items{margin:24px 0}
-#notice:not(:empty){padding:12px;margin:16px 0;background:#dcebe1;border-radius:9px}
-#restart{margin-bottom:26px}
-@media(max-width:720px){
- main,header{width:calc(100% - 32px)}header{height:60px}
- .hero,.review-grid,.steps ol{grid-template-columns:1fr}.hero{padding:35px 0 24px;gap:25px}
- .visual{min-height:290px;padding:15px}.preview{top:18%;padding:12px;width:66%}
- .preview h2{font-size:17px}.preview li{font-size:14px;padding:6px 0}.preview .alert{font-size:12px}
- .steps ol{gap:12px}
-}
-footer.site-boundary{border-top:1px solid var(--line,#bec9bb);padding:16px 0 24px;color:var(--muted);font-size:16px;line-height:1.5}
-</style>
+<title>Лист назначений — напоминания о лекарствах в Telegram</title>
+<meta name="description" content="Составьте расписание по фото назначений, сверьте его и включите напоминания в Telegram. Попробуйте на учебном листе без регистрации.">
 <link rel="stylesheet" href="impeccable.css">
+<script defer src="day.js"></script>
+<script defer src="ui.js"></script>
 </head>
 <body>
-<header><span class="mark" aria-hidden="true">✓</span>Лист назначений<a class="tg" href="https://t.me/ListNaznacheniyASBot">Открыть в Telegram</a></header>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="12" fill="currentColor"/><path d="M12 9h12l5 5v17H12zM17 22l3 3 5-6" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="plane" viewBox="0 0 24 24"><path fill="currentColor" d="M2 11 21 3q2-1 1.5 2l-3 15q-.3 2-2 1L11 16q-1-.8 0-1.6l7-7q.4-.7-.5-.2L8 13.5q-1 .6-2 .2l-4-1.2q-2-.7 0-1.5"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Лист назначений</div>
+  <a class="tg" href="https://t.me/ListNaznacheniyASBot" target="_blank" rel="noopener noreferrer" aria-label="Открыть бота в Telegram"><svg aria-hidden="true"><use href="#plane"/></svg><span>Открыть в </span>Telegram</a>
+</header>
 <main>
+<input id="upload" type="file" accept="image/jpeg,image/png,application/pdf" hidden>
+<button id="restart" class="link" hidden>Вернуться к началу</button>
 <div id="home">
   <section class="hero">
     <div>
-      <h1>Лекарства по расписанию врача</h1>
-      <p class="lead">После приёма у врача у вас на руках лист с назначениями. Сфотографируйте его, чтобы собрать план на день и настроить напоминания на указанное время.</p>
-      <button class="primary" id="use-own">Загрузить свой лист</button>
-      <input id="upload" type="file" accept="image/jpeg,image/png,application/pdf" hidden>
-      <button id="demo">Попробовать на примере</button>
-      <small class="note">JPEG, PNG или PDF до 20 МБ. Распознавание выполняется в вашем браузере.</small>
+      <h1 tabindex="-1">Напоминания о&nbsp;лекарствах <em>в&nbsp;Telegram</em></h1>
+      <p class="lead">Загрузите фото назначений врача и&nbsp;сверьте расписание. В&nbsp;нужное время бот напишет, какое лекарство пора принять.</p>
+      <div class="actions">
+        <button id="demo" class="primary">Попробовать на примере</button>
+        <button id="use-own">Загрузить свой лист</button>
+      </div>
+      <p class="note">Фото или PDF до 20 МБ. <button id="manual" class="link">Ввести вручную</button></p>
       <p role="status" id="upload-status"></p>
     </div>
-    <figure class="visual" aria-label="Пример превращения листа назначений в расписание с напоминанием">
-      <img src="example.jpg" alt="Фото учебного листа">
-      <div class="preview">
-        <h2>План на день</h2>
-        <ul><li><time>08:30</time> Средство Альфа</li><li><time>14:15</time> Средство Бета</li><li><time>20:45</time> Средство Гамма</li></ul>
-        <p class="alert"><strong>Напоминание в 08:30</strong><br>Время приёма средства Альфа</p>
+    <figure class="visual" role="img" aria-label="Учебный пример. В 08:30 приходит сообщение о средстве Альфа. В чате можно нажать «Принял» или «Напомнить через 30 минут».">
+      <div class="paper" aria-hidden="true">
+        <b>Лист назначений</b>
+        <small>Учебный пример</small>
+        <div><time>08:30</time> Средство Альфа</div>
+        <div><time>14:15</time> Средство Бета</div>
+        <div><time>20:45</time> Средство Гамма</div>
+        <svg viewBox="0 0 120 62"><path d="M4 35Q27 3 22 18T16 49Q30 11 40 17T30 38Q62 5 45 34C106 3 6 68 108 18M15 56Q69 33 115 34" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+      <svg class="arrow" aria-hidden="true" viewBox="0 0 160 90"><path d="M9 10Q49 103 146 47M116 36L149 45 131 77" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="phone" aria-hidden="true">
+        <div class="bar">8:30<svg viewBox="0 0 46 14"><path d="M1 12V9h2v3m2 0V7h2v5m2 0V4h2v8m2 0V2h2v10" fill="currentColor"/><rect x="22" y="3" width="20" height="9" rx="2" fill="none" stroke="currentColor"/><path d="M24 5h16v5H24zm19 1h2v3h-2z" fill="currentColor"/></svg></div>
+        <div class="chat"><svg><use href="#logo"/></svg><div>Лист назначений<small>бот</small></div></div>
+        <div class="preview">
+          <div class="bubble"><b>По вашему расписанию</b><time>08:30</time>Средство Альфа<small>08:30</small></div>
+          <div class="reply">Принял</div>
+          <div class="reply">Напомнить через 30 минут</div>
+        </div>
+        <div class="compose">Сообщение<svg><use href="#plane"/></svg></div>
       </div>
     </figure>
   </section>
   <section class="steps">
-    <h2>От фото до напоминания</h2>
+    <h2>Как это работает</h2>
     <ol>
-      <li><strong>Откройте лист</strong><p>Для первого раза подойдёт готовый пример.</p></li>
-      <li><strong>Сверьте с оригиналом</strong><p>Проверьте время и названия. Строки можно исправить.</p></li>
-      <li><strong>Посмотрите расписание</strong><p>Все приёмы будут по порядку. Попробуйте сигнал прямо на странице.</p></li>
+      <li><h3>Откройте лист</h3><p>Попробуйте на учебном примере или сфотографируйте назначения. Перед съёмкой прикройте имя и диагноз.</p></li>
+      <li><h3>Сверьте с оригиналом</h3><p>Проверьте названия, дозы и время. Исправьте ошибки распознавания и добавьте пропущенные приёмы.</p></li>
+      <li><h3>Включите напоминания</h3><p>Скопируйте расписание в чат с ботом. Укажите даты и часовой пояс, затем подтвердите план в Telegram.</p></li>
     </ol>
+  </section>
+  <section class="privacy">
+    <h2>Где останется мой лист?</h2>
+    <p>Сайт читает документ в вашем браузере. Фото и расписание исчезнут со страницы после перезагрузки. В Telegram попадёт только то, что вы сами отправите в чат.</p>
   </section>
 </div>
 
 <section class="stage" id="review" hidden>
-  <h2 tabindex="-1">Сверьте расписание с фото</h2>
-  <p>Проверьте время и название в каждой строке. Затем подтвердите план.</p>
+  <h2 tabindex="-1">Сверьте назначения</h2>
+  <p>Каждый приём укажите отдельно. Проверьте дозу, время и условия приёма по листу врача. Если что-то неясно, уточните у врача.</p>
   <div class="review-grid">
-    <figure><img id="photo" src="example.jpg" alt="Учебный лист с тремя вымышленными назначениями"><figcaption id="caption">Учебный лист назначений</figcaption><label id="page-picker" hidden>Страница оригинала <select id="pages"></select></label><details id="transcript" hidden><summary>Весь распознанный текст</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="raw"></pre></details></figure>
+    <figure id="original">
+      <figcaption id="caption"></figcaption>
+      <label id="page-picker" hidden>Страница оригинала <select id="pages"></select></label>
+      <img id="photo" src="example.jpg" alt="Учебный лист с вымышленными назначениями">
+      <button id="zoom">Увеличить оригинал</button>
+      <details id="transcript" hidden><summary>Весь распознанный текст</summary><pre id="raw"></pre></details>
+    </figure>
     <form id="review-form">
-      <div class="fields" id="fields"></div>
-      <button type="button" id="add-row">Добавить приём</button><label class="check"><input type="checkbox" id="checked"> Я сверил(а) строки с листом</label>
+      <p id="voice-help">Можно продиктовать текст через микрофон клавиатуры. Проверьте настройки конфиденциальности диктовки на устройстве.</p>
+      <p id="warning" role="status"></p>
+      <div id="fields"></div>
+      <button type="button" id="add-row">Добавить приём</button>
+      <label class="check"><input type="checkbox" id="checked">Все строки сверены с листом</label>
       <button class="primary" id="confirm" disabled>Собрать расписание</button>
     </form>
   </div>
 </section>
 <section class="stage" id="schedule" hidden>
   <h2 tabindex="-1">Расписание готово</h2>
-  <p>Проверьте, как будет выглядеть напоминание. Пробный сигнал появится через пять секунд на этой странице.</p>
+  <p id="activation">Напоминания по этому расписанию пока не включены. Подтвердите план в Telegram или добавьте его в свой календарь.</p>
+  <button class="primary" id="open-day" hidden>Открыть учебный кабинет</button>
   <ul id="items"></ul>
-  <button class="primary" id="alarm">Проверить напоминание</button>
-  <details id="calendar"><summary>Добавить напоминания в календарь</summary>
-  <form id="calendar-form"><p>Выберите период, в котором эти приёмы повторяются каждый день. Для одного дня укажите одинаковые даты.</p>
-  <label>С <input type="date" id="start-date" required></label>
-  <label>по <input type="date" id="end-date" required></label>
-  <button>Скачать календарь (.ics)</button></form>
-  <p>Откройте скачанный файл в календаре и проверьте настройки уведомлений. Время указано для вашего местного часового пояса.</p></details>
+  <div class="actions">
+    <button id="edit">Исправить расписание</button>
+    <button id="alarm">Проверить напоминание</button>
+  </div>
+  <p class="note">Пробное сообщение появится здесь через 5 секунд.</p>
   <p id="notice" role="status"></p>
-<div class="next-action"><h3>Перейти к своему расписанию</h3>
-<button id="next-upload" type="button">Загрузить свой лист</button>
-<a href="https://t.me/ListNaznacheniyASBot">Настроить напоминания в Telegram</a>
-<p>В боте отправьте фото и подтвердите время. План с этой страницы остаётся в браузере.</p></div>
+  <section class="transfer">
+    <h3>Напоминания в Telegram</h3>
+    <p>Кнопка скопирует строки в буфер обмена. Откройте бота, нажмите «Начать», вставьте текст в чат и отправьте. Бот уточнит даты и часовой пояс.</p>
+    <button class="primary" id="copy">Скопировать расписание</button>
+    <p id="copy-status" role="status"></p>
+    <textarea id="fallback" readonly hidden aria-label="Расписание для копирования"></textarea>
+    <a class="tg" id="import" href="https://t.me/ListNaznacheniyASBot?start=import" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#plane"/></svg>Открыть бота в Telegram</a>
+  </section>
+  <details id="calendar">
+    <summary>Добавить напоминания в календарь</summary>
+    <form id="calendar-form">
+      <p>Все приёмы будут повторяться ежедневно в выбранный период. Для одного дня укажите одинаковые даты.</p>
+      <div class="actions">
+        <label>С <input type="date" id="start-date" required></label>
+        <label>по <input type="date" id="end-date" required></label>
+        <button>Скачать календарь (.ics)</button>
+      </div>
+    </form>
+    <p id="calendar-status" role="status"></p>
+    <p>Откройте скачанный файл в календаре и проверьте настройки уведомлений. Время местное.</p>
+  </details>
+  <button id="next-upload">Загрузить свой лист</button>
 </section>
-<button id="restart" hidden>Вернуться к началу</button>
-<footer class="site-boundary">Сервис не заменяет врача и не меняет его назначения.</footer>
+<footer>Сервис помогает соблюдать расписание. Он не заменяет врача и не меняет назначения.</footer>
 </main>
-<template id="row"><div class="field-row">
-<label><span>Время</span><input type="time" required></label>
-<label><span>Название</span><input type="text" required maxlength="100" pattern=".*\S.*"></label>
-<button type="button" class="remove-row">Убрать приём</button></div></template>
-<script>
-const byId = id => document.getElementById(id);
-const example = [['08:30','Средство Альфа'], ['14:15','Средство Бета'], ['20:45','Средство Гамма']];
-const form = byId('review-form');
-const fields = byId('fields');
-const confirmation = byId('checked');
-let timer;
-let firstItem;
-let confirmedRows = [];
-let previews = [];
-const upload = byId('upload');
-function resetCheck() {
-  confirmation.checked = false;
-  byId('confirm').disabled = true;
-}
-function makeRow([time, name]) {
-  const row = byId('row').content.firstElementChild.cloneNode(true);
-  const [timeInput, nameInput] = row.querySelectorAll('input');
-  timeInput.value = time;
-  nameInput.value = name;
-  row.querySelector('button').onclick = () => { row.remove(); resetCheck(); };
-  return row;
-}
-function showReview(rows) {
-  fields.replaceChildren(...rows.map(makeRow));
-  resetCheck();
-  setStage('review');
-}
-function releaseDocument() {
-  previews.forEach(url=>URL.revokeObjectURL(url));
-  previews = [];
-  byId('raw').textContent = '';
-  byId('photo').src = 'example.jpg';
-  byId('pages').replaceChildren();
-  byId('transcript').hidden = byId('page-picker').hidden = true;
-}
-byId('use-own').onclick = () => upload.click();
-byId('next-upload').onclick = () => upload.click();
-upload.onchange = async () => {
-  const file = upload.files[0];
-  if (!file) return;
-  clearTimeout(timer);
-  setStage('home');
-  releaseDocument();
-  const status = text => { byId('upload-status').textContent=text; };
-  byId('use-own').disabled = byId('demo').disabled = true;
-  try {
-    const {readDocument, timedRows} = await import('./reader.js');
-    const result = await readDocument(file,status);
-    previews = result.previews;
-    byId('photo').src=previews[0];
-    byId('photo').alt='Загруженное назначение для сверки';
-    byId('caption').textContent='Ваш оригинал. Проверьте все страницы и добавьте пропущенные приёмы.';
-    byId('pages').replaceChildren(...previews.map((url,i)=>new Option(String(i+1),String(i))));
-    byId('page-picker').hidden = previews.length < 2;
-    byId('raw').textContent=result.text;
-    byId('transcript').hidden=false;
-    const rows=timedRows(result.text);
-    if (!rows.length) byId('caption').textContent+=' Время не удалось разобрать. Перенесите его из назначения вручную.';
-    showReview(rows.length ? rows : [['','']]);
-    status('');
-  } catch(error) {
-    status('Не удалось открыть документ. Выберите чёткое фото JPEG, PNG или PDF до 10 страниц без пароля и до 20 МБ.');
-  } finally { byId('use-own').disabled=byId('demo').disabled=false; upload.value=''; }
-};
-byId('pages').onchange = e => { byId('photo').src=previews[Number(e.target.value)]; };
-byId('add-row').onclick = () => { fields.append(makeRow(['',''])); resetCheck(); fields.lastElementChild.querySelector('input').focus(); };
-
-function setStage(stage) {
-  for (const id of ['home','review','schedule']) byId(id).hidden = id !== stage;
-  byId('restart').hidden = stage === 'home';
-  byId(stage).querySelector('h2, button').focus();
-  window.scrollTo(0, 0);
-}
-
-byId('demo').onclick = () => {
-  releaseDocument();
-  byId('caption').textContent='Учебный лист назначений';
-  byId('photo').alt='Учебный лист с вымышленными назначениями';
-  showReview(example);
-};
-fields.oninput = resetCheck;
-confirmation.onchange = () => { byId('confirm').disabled = !confirmation.checked || !fields.children.length; };
-form.onsubmit = event => {
-  event.preventDefault();
-  if (!confirmation.checked) return;
-  const rows = [...fields.children].map(row => [...row.querySelectorAll('input')].map(input => input.value.trim()));
-  rows.sort(([first], [second]) => first.localeCompare(second));
-  confirmedRows = rows;
-  firstItem = rows[0].join(' · ');
-  byId('items').replaceChildren(...rows.map(([time, name]) => {
-    const item = document.createElement('li');
-    item.className = 'result-row';
-    const clock = document.createElement('time');
-    clock.dateTime = clock.textContent = time;
-    item.append(clock, name);
-    return item;
-  }));
-  setStage('schedule');
-};
-byId('alarm').onclick = () => {
-  clearTimeout(timer);
-  byId('notice').textContent = 'Пробный сигнал через пять секунд…';
-  timer = setTimeout(() => { byId('notice').textContent = 'Тестовое напоминание · ' + firstItem; }, 5000);
-};
-byId('calendar-form').onsubmit = async event => {
-  event.preventDefault();
-  const start = byId('start-date').value;
-  const end = byId('end-date').value;
-  const {calendarFile} = await import('./reader.js');
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(calendarFile(confirmedRows,start,end));
-  link.download = 'расписание.ics';
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-};
-byId('start-date').oninput = () => {
-  byId('end-date').min=byId('start-date').value;
-  if (!byId('end-date').value || byId('end-date').value<byId('start-date').value) byId('end-date').value=byId('start-date').value;
-};
-byId('restart').onclick = () => {
-  clearTimeout(timer);
-  byId('notice').textContent = '';
-  releaseDocument();
-  fields.replaceChildren();
-  confirmedRows=[]; firstItem='';
-  byId('items').replaceChildren();
-  byId('calendar-form').reset(); byId('calendar').open=false;
-  setStage('home');
-};
-</script>
+<dialog id="day" aria-labelledby="day-heading">
+  <div class="day-head"><strong>Учебный кабинет</strong><button class="link" id="close-day">Закрыть</button></div>
+  <p>Пробуйте на копии плана. При закрытии изменения сбросятся.</p>
+  <nav aria-label="Разделы учебного кабинета">
+    <button>Сегодня</button><button>Назначения</button><button>История</button>
+  </nav>
+  <h2 id="day-heading" tabindex="-1"></h2>
+  <div id="day-list"></div>
+  <p role="status" id="day-status"></p>
+</dialog>
+<dialog id="viewer" aria-label="Увеличенный оригинал">
+  <div class="actions"><button id="smaller">Уменьшить</button><button id="larger">Увеличить</button><button id="close" class="primary">Закрыть</button></div>
+  <div tabindex="0"><img id="large-photo" src="example.jpg" alt="Оригинал для сверки"></div>
+</dialog>
+<template id="row">
+  <div class="field-row">
+    <p class="reason"></p>
+    <div class="actions">
+      <label>Время <input type="time" required></label>
+      <button type="button" class="remove-row link">Убрать приём</button>
+    </div>
+    <label>Название, доза и условия приёма<textarea rows="2" required></textarea></label>
+    <button type="button" class="speak" hidden>Продиктовать на устройстве</button>
+    <p class="voice-status" role="status"></p>
+  </div>
+</template>
 </body>
 </html>
